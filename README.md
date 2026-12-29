@@ -215,6 +215,12 @@ The exported artwork used here is in `assets/`.
 - Windows: the clap sound can come up to about 0.08 s early when other audio is playing
 - Windows: not yet checked with the sign-in screen that can follow a screen saver
 
+## Support
+
+This screensaver is free to use. If the clap makes you smile when you come back to your desk, you can buy its maker a coffee.
+
+**[♡ Sponsor on GitHub](https://github.com/sponsors/dostevskii)**
+
 ## License
 
 © 2026 황보정 / FRAMEWORKS
@@ -427,6 +433,12 @@ gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-
   시험하지 못했습니다
 - 윈도우: 다른 소리가 재생 중이면 클랩 소리가 최대 약 0.08초 먼저 날 수 있습니다
 - 윈도우: 화면 보호기 뒤에 로그인 화면이 나오는 설정은 아직 확인하지 않았습니다
+
+## 후원
+
+이 스크린세이버는 무료로 쓸 수 있습니다. 자리로 돌아올 때 들리는 클랩 소리가 반가우셨다면 만든 사람에게 커피 한 잔을 후원해 주세요.
+
+**[♡ GitHub에서 후원하기](https://github.com/sponsors/dostevskii)**
 
 ## 라이선스
 
