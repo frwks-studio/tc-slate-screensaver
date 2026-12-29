@@ -1,7 +1,7 @@
 TC SLATE Screensaver - third-party notices
 
 The source code of TC SLATE Screensaver is licensed under GPL-3.0-only (see LICENSE).
-Source code: https://github.com/dostevskii/tc-slate-screensaver
+Source code: https://github.com/frwks-studio/tc-slate-screensaver
 
 Part 1 covers the fonts, which are in every version.
 Parts 2 and 3 cover the libraries that are statically linked into the Windows

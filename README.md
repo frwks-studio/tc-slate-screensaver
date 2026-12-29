@@ -4,7 +4,7 @@
 
 **timecode slate screensaver for linux and windows**
 
-The [TC SLATE](https://github.com/dostevskii/tc-slate) web slate as a native screensaver — an open clapperboard
+The [TC SLATE](https://github.com/frwks-studio/tc-slate) web slate as a native screensaver — an open clapperboard
 running time-of-day timecode, which claps shut when you come back to your desk.
 
 **[▶ Original web version — tc-slate.pages.dev](https://tc-slate.pages.dev)**
@@ -99,7 +99,7 @@ Changes apply the next time the screensaver starts.
 - Linux: [xfce4-screensaver](https://docs.xfce.org/apps/xfce4-screensaver/start) — idle detection and activation
 - Linux: PipeWire (`pw-play`) — clap sound playback
 - Windows: Win32 API and `PlaySound`, with Qt linked in statically so that the program is one file
-- Original SVG assets from [tc-slate](https://github.com/dostevskii/tc-slate), exported from Figma
+- Original SVG assets from [tc-slate](https://github.com/frwks-studio/tc-slate), exported from Figma
 - Fonts: Permanent Marker (Apache 2.0) + Nanum Pen Script (OFL 1.1), licenses in `fonts/`
 
 ## Project structure
@@ -136,7 +136,7 @@ sudo pacman -Syu --needed qt6-base qt6-svg xfce4-screensaver pipewire-audio
 ```
 
 Download `tc-slate-screensaver-<version>-linux-x86_64.tar.gz` from
-[Releases](https://github.com/dostevskii/tc-slate-screensaver/releases/latest), then:
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest), then:
 
 ```bash
 tar xf tc-slate-screensaver-*-linux-x86_64.tar.gz
@@ -162,7 +162,7 @@ xfce4-screensaver-command --activate
 ### Windows
 
 Download `TC.SLATE.scr` from
-[Releases](https://github.com/dostevskii/tc-slate-screensaver/releases/latest). It is for 64-bit
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest). It is for 64-bit
 Windows and needs nothing else installed. Copy it into place in PowerShell **run as administrator**:
 
 ```powershell
@@ -200,7 +200,7 @@ gh release upload v<version> "dist/TC SLATE.scr"           # Windows, after buil
 
 ## Design
 
-The visual design comes from [TC SLATE](https://github.com/dostevskii/tc-slate), designed in Figma.
+The visual design comes from [TC SLATE](https://github.com/frwks-studio/tc-slate), designed in Figma.
 The exported artwork used here is in `assets/`.
 
 ## Roadmap
@@ -219,7 +219,7 @@ The exported artwork used here is in `assets/`.
 
 This screensaver is free to use. If the clap makes you smile when you come back to your desk, you can buy its maker a coffee.
 
-**[♡ Sponsor on GitHub](https://github.com/sponsors/dostevskii)**
+**[♡ Sponsor on GitHub](https://github.com/sponsors/frwks-studio)**
 
 ## License
 
@@ -320,7 +320,7 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 - 리눅스: [xfce4-screensaver](https://docs.xfce.org/apps/xfce4-screensaver/start) — 대기 감지와 실행
 - 리눅스: PipeWire(`pw-play`) — 클랩 소리 재생
 - 윈도우: Win32 API와 `PlaySound`. Qt를 프로그램 안에 넣어 파일 하나로 만듦
-- [tc-slate](https://github.com/dostevskii/tc-slate)의 원본 SVG 자산(피그마에서 추출)
+- [tc-slate](https://github.com/frwks-studio/tc-slate)의 원본 SVG 자산(피그마에서 추출)
 - 글꼴: Permanent Marker(Apache 2.0) + Nanum Pen Script(OFL 1.1), 라이선스는 `fonts/`
 
 ## 프로젝트 구조
@@ -356,7 +356,7 @@ X11 세션의 `xfce4-screensaver`가 필요합니다. 빌드된 프로그램은 
 sudo pacman -Syu --needed qt6-base qt6-svg xfce4-screensaver pipewire-audio
 ```
 
-[Releases](https://github.com/dostevskii/tc-slate-screensaver/releases/latest)에서
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest)에서
 `tc-slate-screensaver-<버전>-linux-x86_64.tar.gz`를 내려받아 설치합니다:
 
 ```bash
@@ -381,7 +381,7 @@ xfce4-screensaver-command --activate
 
 ### 윈도우
 
-[Releases](https://github.com/dostevskii/tc-slate-screensaver/releases/latest)에서 `TC.SLATE.scr`를
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest)에서 `TC.SLATE.scr`를
 내려받습니다. 64비트 윈도우용이며 따로 설치할 것은 없습니다. **관리자 권한으로 실행한** PowerShell에서
 복사합니다:
 
@@ -419,7 +419,7 @@ gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-
 
 ## 디자인
 
-피그마로 디자인한 [TC SLATE](https://github.com/dostevskii/tc-slate)의 디자인을 그대로 씁니다.
+피그마로 디자인한 [TC SLATE](https://github.com/frwks-studio/tc-slate)의 디자인을 그대로 씁니다.
 여기에 쓴 원본 그림은 `assets/`에 있습니다.
 
 ## 로드맵
@@ -438,7 +438,7 @@ gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-
 
 이 스크린세이버는 무료로 쓸 수 있습니다. 자리로 돌아올 때 들리는 클랩 소리가 반가우셨다면 만든 사람에게 커피 한 잔을 후원해 주세요.
 
-**[♡ GitHub에서 후원하기](https://github.com/sponsors/dostevskii)**
+**[♡ GitHub에서 후원하기](https://github.com/sponsors/frwks-studio)**
 
 ## 라이선스
 
