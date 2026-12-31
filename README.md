@@ -2,7 +2,7 @@
 
 # TC SLATE Screensaver
 
-**timecode slate screensaver for linux and windows**
+**timecode slate screensaver for linux, windows and macos**
 
 The [TC SLATE](https://github.com/frwks-studio/tc-slate) web slate as a native screensaver — an open clapperboard
 running time-of-day timecode, which claps shut when you come back to your desk.
@@ -58,15 +58,20 @@ There is no control panel on the slate — the only gesture is coming back:
 | Move the mouse, or press a key | The slate claps shut and the screensaver ends |
 | Linux: app menu → **TC SLATE Screensaver Settings** | Opens the options window |
 | Windows: screen saver settings → **Settings…** | Opens the options window |
+| macOS: menu bar icon → **Start Now** | Starts the slate right away |
+| macOS: menu bar icon → **Settings…** | Opens the options window |
 
 | Option | Choices | Default |
 | --- | --- | --- |
-| Language | English / 한국어 (options window only) | English |
+| Language | English / 한국어 (options window and macOS menu only) | English |
 | Theme | Auto (sunrise/sunset) / always day / always night | Auto |
 | Backlight | Auto (on at night) / always on / always off | Auto |
 | Slate | Always closed / always open | Always open |
 | FPS | 23.976 / 24 / 25 / 29.97 / 29.97 DF / 30 | 24 |
 | Memo | Eight free-text fields | Empty |
+| Start after (macOS) | Never / 1 / 2 / 5 / 10 / 20 / 30 / 60 min | Never |
+| Open at login (macOS) | On / off | Off |
+| Sound (macOS) | On / off | On |
 
 Changes apply the next time the screensaver starts.
 
@@ -76,6 +81,10 @@ Changes apply the next time the screensaver starts.
   leaves room for the clap. It reacts once the pointer moves more than 10 % of the screen width
 - **Exit on Windows** — moving the mouse more than 10 px, a click, the wheel or a key starts the
   clap. Every monitor shows a slate and they close together, with one sound
+- **On macOS** — it is a menu bar app, not a `.saver` screen saver, so it does not appear in System
+  Settings. It starts after the idle time you choose, on every monitor, and ends the same way as on
+  Windows. It does not start while the screen is locked or while an app such as a video player keeps the
+  display awake
 - **Always closed** — with the slate set to always closed, the sticks first open (0.45 s) and then
   clap
 - **Time limit** — a 2-second limit ends the program no matter what, so the desktop is never held up
@@ -99,6 +108,7 @@ Changes apply the next time the screensaver starts.
 - Linux: [xfce4-screensaver](https://docs.xfce.org/apps/xfce4-screensaver/start) — idle detection and activation
 - Linux: PipeWire (`pw-play`) — clap sound playback
 - Windows: Win32 API and `PlaySound`, with Qt linked in statically so that the program is one file
+- macOS: AppKit, AVFoundation (clap sound), IOKit (video detection) and ServiceManagement (open at login)
 - Original SVG assets from [tc-slate](https://github.com/frwks-studio/tc-slate), exported from Figma
 - Fonts: Permanent Marker (Apache 2.0) + Nanum Pen Script (OFL 1.1), licenses in `fonts/`
 
@@ -108,21 +118,24 @@ Changes apply the next time the screensaver starts.
 src/
 ├── main_linux.cpp       # Linux: screensaver window, SIGTERM handling, sound, --settings
 ├── main_windows.cpp     # Windows: /s, /p and /c, input, sound
+├── main_macos.mm        # macOS: menu bar, idle start, input, sound
+├── Info.plist           # macOS: app information
 ├── slate.{h,cpp}        # Drawing, animations, exit sequence
 ├── timecode.{h,cpp}     # Timecode math, ported from timecode.ts
 ├── suntheme.{h,cpp}     # Location and sunrise/sunset lookup
 ├── options.{h,cpp}      # Saved options, memo field positions
 └── settingsdialog.{h,cpp}  # Options window
-assets/                  # SVGs (day / night / common)
+assets/                  # SVGs (day / night / common / macos)
 fonts/                   # Marker fonts and their licenses
 clap.wav                 # Slate recording
 tests/                   # Qt Test suite, golden timecode values
 docs/                    # Screenshots
 install.sh, uninstall.sh, release.sh  # Linux
 build-windows.sh         # Windows
+build-macos.sh           # macOS
 ```
 
-Options live in one `Options` struct, saved under `~/.config/tc-slate-screensaver/` on Linux and
+Options live in one `Options` struct, saved under `~/.config/tc-slate-screensaver/` on Linux and macOS and
 `%APPDATA%\tc-slate-screensaver\` on Windows; the slate reads them once at start.
 
 ## Getting started
@@ -173,12 +186,34 @@ Then open the Windows screen saver settings and choose **TC SLATE**. The file is
 Windows may show a security warning. To update, copy the new file over the old one; to remove it,
 choose another screen saver and delete the file.
 
+### macOS
+
+Requires a Mac with Apple silicon and macOS 14.4 or later. Download
+`tc-slate-screensaver-<version>-macos-arm64.zip` from
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest), open it, and move
+**TC SLATE** to the **Applications** folder.
+
+The app is not signed with an Apple developer certificate, so macOS blocks it the first time:
+
+1. Open **TC SLATE** once and close the warning
+2. Go to **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway** next to TC SLATE
+3. Confirm with your password
+
+A slate icon then appears in the menu bar. Choose **Settings…** and set **Start after**, which is
+**Never** at first, and turn on **Open at login** if you want it always there. If you also use a macOS
+screen saver, give it a longer time or turn it off.
+
+To update, choose **Quit TC SLATE** in the menu, replace the app, and allow it again. To remove it, turn
+off **Open at login**, quit, and delete the app.
+
 ### From source
 
 - **Linux** — with `base-devel` installed as well, the same `./install.sh` in a clone of this
   repository builds the program first
 - **Windows** — run `./build-windows.sh` in Git Bash. It installs its tools (about 4 GB) inside the
   `tools/` folder only, runs the tests, and makes `dist/TC SLATE.scr`
+- **macOS** — with Xcode and Qt 6 (Widgets, Svg, Network) installed, run
+  `QT=<Qt folder>/macos ./build-macos.sh`. It runs the tests and makes `dist/TC SLATE.app` and the zip
 
 Tests on Linux:
 
@@ -191,21 +226,18 @@ qmake6 ../../tests/tests.pro && make && QT_QPA_PLATFORM=offscreen ./tests
 
 Raise `VERSION` in `common.pri`, commit and push, then run the script with a release-notes file. It
 builds from the commit, runs the tests, and publishes the Linux archive under the tag `v<version>`.
-The Windows file is built from the same tag and added to that release:
+The Windows and macOS files are built from the same tag and added to that release:
 
 ```bash
 ./release.sh notes.md                                      # Linux
 gh release upload v<version> "dist/TC SLATE.scr"           # Windows, after build-windows.sh
+gh release upload v<version> dist/*-macos-arm64.zip        # macOS, after build-macos.sh
 ```
 
 ## Design
 
 The visual design comes from [TC SLATE](https://github.com/frwks-studio/tc-slate), designed in Figma.
 The exported artwork used here is in `assets/`.
-
-## Roadmap
-
-1. **macOS** — a `.saver` screensaver with the same look, behavior and options
 
 ## Known limitations
 
@@ -214,6 +246,8 @@ The exported artwork used here is in `assets/`.
   tested on real hardware
 - Windows: the clap sound can come up to about 0.08 s early when other audio is playing
 - Windows: not yet checked with the sign-in screen that can follow a screen saver
+- macOS: the slate does not lock the screen; the desktop is open as soon as it closes
+- macOS: Apple silicon only
 
 ## Support
 
@@ -232,7 +266,7 @@ This screensaver is free to use. If the clap makes you smile when you come back 
   permission first: producer@frwks.studio
 - **Third-party parts** keep their own licenses: Qt 6 (LGPL 3.0), and the Permanent
   Marker (Apache 2.0) and Nanum Pen Script (OFL 1.1) fonts. The full list, with the
-  libraries inside the Windows file, is in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
+  libraries inside the Windows and macOS files, is in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
 
 Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free service is for non-commercial use.
@@ -281,15 +315,20 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 | 마우스를 움직이거나 키를 누름 | 슬레이트가 닫히며 스크린세이버가 끝남 |
 | 리눅스: 앱 메뉴 → **TC SLATE 스크린세이버 설정** | 옵션 창 열기 |
 | 윈도우: 화면 보호기 설정 → **설정** | 옵션 창 열기 |
+| macOS: 메뉴 막대 아이콘 → **지금 시작** | 슬레이트를 바로 켜기 |
+| macOS: 메뉴 막대 아이콘 → **설정…** | 옵션 창 열기 |
 
 | 옵션 | 선택 | 기본값 |
 | --- | --- | --- |
-| 언어(Language) | English / 한국어 (옵션 창에만 적용) | English |
+| 언어(Language) | English / 한국어 (옵션 창과 macOS 메뉴에만 적용) | English |
 | 테마 | 자동(일출·일몰) / 항상 주간 / 항상 야간 | 자동 |
 | 백라이트 | 자동(야간에 켜짐) / 항상 켜기 / 항상 끄기 | 자동 |
 | 슬레이트 | 항상 닫기 / 항상 열기 | 항상 열기 |
 | FPS | 23.976 / 24 / 25 / 29.97 / 29.97 DF / 30 | 24 |
 | 메모 | 자유 입력 8칸 | 비어 있음 |
+| 자동 시작 (macOS) | 안 함 / 1 / 2 / 5 / 10 / 20 / 30 / 60분 | 안 함 |
+| 로그인할 때 자동 실행 (macOS) | 켜기 / 끄기 | 끄기 |
+| 소리 (macOS) | 켜기 / 끄기 | 켜기 |
 
 바꾼 옵션은 다음에 스크린세이버가 켜질 때 적용됩니다.
 
@@ -299,6 +338,9 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
   그사이에 클랩을 보여줍니다. 마우스를 화면 너비의 10 % 넘게 움직여야 반응합니다
 - **윈도우에서 종료** — 마우스를 10px 넘게 움직이거나 클릭, 휠, 키를 쓰면 클랩이 시작됩니다. 모든
   모니터에 슬레이트가 나오고 함께 닫히며, 소리는 한 번만 납니다
+- **macOS에서** — `.saver` 화면 보호기가 아니라 메뉴 막대 앱이라서 시스템 설정의 화면 보호기 목록에는
+  나오지 않습니다. 정한 시간 동안 쓰지 않으면 모든 모니터에 켜지고, 끝나는 방식은 윈도우와 같습니다.
+  화면이 잠겨 있거나 동영상 앱 등이 화면을 켜 두고 있으면 시작하지 않습니다
 - **항상 닫기** — 이 옵션이면 먼저 열린 뒤(0.45초) 닫힙니다
 - **시간 제한** — 2초가 지나면 무조건 끝나므로 바탕화면으로 돌아가는 것을 막지 않습니다
 - **주간과 야간** — 위치는 TC SLATE 사이트(실패하면 `get.geojs.io`)에서, 일출·일몰은
@@ -320,6 +362,7 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 - 리눅스: [xfce4-screensaver](https://docs.xfce.org/apps/xfce4-screensaver/start) — 대기 감지와 실행
 - 리눅스: PipeWire(`pw-play`) — 클랩 소리 재생
 - 윈도우: Win32 API와 `PlaySound`. Qt를 프로그램 안에 넣어 파일 하나로 만듦
+- macOS: AppKit, AVFoundation(클랩 소리), IOKit(동영상 재생 확인), ServiceManagement(자동 실행)
 - [tc-slate](https://github.com/frwks-studio/tc-slate)의 원본 SVG 자산(피그마에서 추출)
 - 글꼴: Permanent Marker(Apache 2.0) + Nanum Pen Script(OFL 1.1), 라이선스는 `fonts/`
 
@@ -329,21 +372,24 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 src/
 ├── main_linux.cpp       # 리눅스: 스크린세이버 창, SIGTERM 처리, 소리, --settings
 ├── main_windows.cpp     # 윈도우: /s, /p, /c, 입력, 소리
+├── main_macos.mm        # macOS: 메뉴 막대, 자동 시작, 입력, 소리
+├── Info.plist           # macOS: 앱 정보
 ├── slate.{h,cpp}        # 그리기, 애니메이션, 종료 연출
 ├── timecode.{h,cpp}     # 타임코드 계산 (timecode.ts를 옮김)
 ├── suntheme.{h,cpp}     # 위치와 일출·일몰 조회
 ├── options.{h,cpp}      # 저장된 옵션, 메모 칸 위치
 └── settingsdialog.{h,cpp}  # 옵션 창
-assets/                  # SVG (day / night / common)
+assets/                  # SVG (day / night / common / macos)
 fonts/                   # 손글씨 글꼴과 라이선스
 clap.wav                 # 슬레이트 녹음
 tests/                   # Qt Test 시험, 타임코드 정답값
 docs/                    # 스크린샷
 install.sh, uninstall.sh, release.sh  # Linux
 build-windows.sh         # Windows
+build-macos.sh           # macOS
 ```
 
-옵션은 `Options` 구조체 하나에 모여 리눅스는 `~/.config/tc-slate-screensaver/`, 윈도우는
+옵션은 `Options` 구조체 하나에 모여 리눅스와 macOS는 `~/.config/tc-slate-screensaver/`, 윈도우는
 `%APPDATA%\tc-slate-screensaver\`에 저장되고, 슬레이트는 시작할 때 한 번 읽습니다.
 
 ## 설치 / 시험
@@ -392,12 +438,34 @@ Copy-Item "$HOME\Downloads\TC.SLATE.scr" "C:\Windows\System32\TC SLATE.scr"
 그다음 윈도우의 화면 보호기 설정에서 **TC SLATE**를 고릅니다. 서명이 없는 파일이라 보안 경고가 나올 수
 있습니다. 업데이트할 때는 새 파일을 덮어쓰고, 제거할 때는 다른 화면 보호기를 고른 뒤 파일을 지웁니다.
 
+### macOS
+
+Apple Silicon 맥과 macOS 14.4 이상이 필요합니다.
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest)에서
+`tc-slate-screensaver-<버전>-macos-arm64.zip`을 내려받아 열고, **TC SLATE**를 **응용 프로그램** 폴더로
+옮깁니다.
+
+Apple 개발자 인증서로 서명하지 않은 앱이라 처음에는 macOS가 막습니다:
+
+1. **TC SLATE**를 한 번 열고 경고 창을 닫습니다
+2. **시스템 설정 → 개인정보 보호 및 보안**에서 아래로 내려가 TC SLATE 옆의 **그래도 열기**를 누릅니다
+3. 암호를 입력해 확인합니다
+
+그러면 메뉴 막대에 슬레이트 아이콘이 나타납니다. **설정…**(처음에는 영어로 **Settings…**)에서 **자동
+시작** 시간을 고릅니다. 처음 값은 **안 함**입니다. 늘 켜 두려면 **로그인할 때 자동 실행**도 켭니다.
+macOS의 화면 보호기도 함께 쓴다면 그쪽 시간을 더 길게 하거나 끕니다.
+
+업데이트할 때는 메뉴에서 **TC SLATE 종료**를 누르고 앱을 바꾼 뒤 다시 허용합니다. 제거할 때는 **로그인할
+때 자동 실행**을 끄고 종료한 다음 앱을 지웁니다.
+
 ### 소스에서 설치
 
 - **리눅스** — `base-devel`도 설치한 뒤, 저장소를 받은 폴더에서 같은 `./install.sh`를 실행하면 먼저
   빌드합니다
 - **윈도우** — Git Bash에서 `./build-windows.sh`를 실행합니다. 도구(약 4GB)를 `tools/` 폴더 안에만
   설치하고, 시험을 돌린 뒤 `dist/TC SLATE.scr`를 만듭니다
+- **macOS** — Xcode와 Qt 6(Widgets, Svg, Network)을 설치한 뒤 `QT=<Qt 폴더>/macos ./build-macos.sh`를
+  실행합니다. 시험을 돌리고 `dist/TC SLATE.app`과 압축 파일을 만듭니다
 
 리눅스에서 시험:
 
@@ -409,22 +477,19 @@ qmake6 ../../tests/tests.pro && make && QT_QPA_PLATFORM=offscreen ./tests
 ### 릴리즈 만들기
 
 `common.pri`의 `VERSION`을 올려 커밋하고 푸시한 뒤, 릴리즈 노트 파일과 함께 실행합니다. 그 커밋으로
-빌드하고 시험한 다음 `v<버전>` 태그로 리눅스 압축 파일을 올립니다. 윈도우 파일은 같은 태그로 빌드해 그
-릴리즈에 더합니다:
+빌드하고 시험한 다음 `v<버전>` 태그로 리눅스 압축 파일을 올립니다. 윈도우와 macOS 파일은 같은 태그로 빌드해
+그 릴리즈에 더합니다:
 
 ```bash
 ./release.sh notes.md                                      # 리눅스
 gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-windows.sh 실행 뒤
+gh release upload v<버전> dist/*-macos-arm64.zip           # macOS, build-macos.sh 실행 뒤
 ```
 
 ## 디자인
 
 피그마로 디자인한 [TC SLATE](https://github.com/frwks-studio/tc-slate)의 디자인을 그대로 씁니다.
 여기에 쓴 원본 그림은 `assets/`에 있습니다.
-
-## 로드맵
-
-1. **macOS** — 같은 모습, 동작, 옵션의 `.saver` 스크린세이버
 
 ## 알려진 제한
 
@@ -433,6 +498,8 @@ gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-
   시험하지 못했습니다
 - 윈도우: 다른 소리가 재생 중이면 클랩 소리가 최대 약 0.08초 먼저 날 수 있습니다
 - 윈도우: 화면 보호기 뒤에 로그인 화면이 나오는 설정은 아직 확인하지 않았습니다
+- macOS: 슬레이트는 화면을 잠그지 않습니다. 닫히면 암호 없이 바로 바탕화면이 나옵니다
+- macOS: Apple Silicon 전용입니다
 
 ## 후원
 
@@ -451,7 +518,7 @@ gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-
   producer@frwks.studio
 - **다른 곳에서 가져온 것**은 각자의 라이선스를 따릅니다: Qt 6(LGPL 3.0), Permanent
   Marker(Apache 2.0)와 Nanum Pen Script(OFL 1.1) 글꼴.
-  윈도우 파일에 든 라이브러리까지 포함한 전체 목록은 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)에 있습니다
+  윈도우와 macOS 파일에 든 라이브러리까지 포함한 전체 목록은 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)에 있습니다
 
 일출·일몰 데이터: [Open-Meteo.com](https://open-meteo.com/),
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 무료 서비스는 비상업적 용도로만 쓸 수
