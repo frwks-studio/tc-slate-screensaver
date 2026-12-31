@@ -1,6 +1,7 @@
 #include "settingsdialog.h"
 #include "timecode.h"
 #include <QButtonGroup>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -63,6 +64,13 @@ SettingsDialog::SettingsDialog(const Options &o, QWidget *parent) : QDialog(pare
                             int(o.backlight));
     m_open = addChoice(form, {"Slate", "슬레이트"}, {{"Always closed", "항상 닫기"}, {"Always open", "항상 열기"}}, o.open);
 
+    m_sound = new QCheckBox;
+    m_sound->setChecked(o.sound);
+    translate(m_sound, "text", {"On", "켜기"});
+    auto *soundLabel = new QLabel;
+    translate(soundLabel, "text", {"Sound", "소리"});
+    form->addRow(soundLabel, m_sound);
+
     m_fps = new QComboBox;
     for (const FpsMode &mode : FPS_MODES)
         m_fps->addItem(mode.label);
@@ -95,6 +103,7 @@ Options SettingsDialog::options() const
     o.theme = Theme(m_theme->checkedId());
     o.backlight = Backlight(m_backlight->checkedId());
     o.open = m_open->checkedId() == 1;
+    o.sound = m_sound->isChecked();
     o.korean = m_language->currentIndex() == 1;
     o.fpsIndex = m_fps->currentIndex();
     for (int i = 0; i < FIELD_COUNT; ++i)

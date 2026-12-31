@@ -3,6 +3,7 @@
 #include <QDialog>
 
 class QButtonGroup;
+class QCheckBox;
 class QComboBox;
 class QFormLayout;
 class QLineEdit;
@@ -24,6 +25,7 @@ private:
 
     QComboBox *m_language;
     QButtonGroup *m_theme, *m_backlight, *m_open;
+    QCheckBox *m_sound;
     QComboBox *m_fps;
     std::array<QLineEdit *, FIELD_COUNT> m_fields;
 };

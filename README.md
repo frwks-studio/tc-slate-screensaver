@@ -67,6 +67,7 @@ There is no control panel on the slate — the only gesture is coming back:
 | Theme | Auto (sunrise/sunset) / always day / always night | Auto |
 | Backlight | Auto (on at night) / always on / always off | Auto |
 | Slate | Always closed / always open | Always open |
+| Sound | Clap sound on / off | On |
 | FPS | 23.976 / 24 / 25 / 29.97 / 29.97 DF / 30 | 24 |
 | Memo | Eight free-text fields | Empty |
 | Start after (macOS) | Never / 1 / 2 / 5 / 10 / 20 / 30 / 60 min | Never |
@@ -324,6 +325,7 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 | 테마 | 자동(일출·일몰) / 항상 주간 / 항상 야간 | 자동 |
 | 백라이트 | 자동(야간에 켜짐) / 항상 켜기 / 항상 끄기 | 자동 |
 | 슬레이트 | 항상 닫기 / 항상 열기 | 항상 열기 |
+| 소리 | 클랩 소리 켜기 / 끄기 | 켜기 |
 | FPS | 23.976 / 24 / 25 / 29.97 / 29.97 DF / 30 | 24 |
 | 메모 | 자유 입력 8칸 | 비어 있음 |
 | 자동 시작 (macOS) | 안 함 / 1 / 2 / 5 / 10 / 20 / 30 / 60분 | 안 함 |
