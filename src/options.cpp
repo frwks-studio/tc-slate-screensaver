@@ -33,6 +33,7 @@ Options Options::load()
     o.theme = Theme(readIndex(s, "theme", 3, 0));
     o.backlight = Backlight(readIndex(s, "backlight", 3, 0));
     o.open = s.value("open", o.open).toBool();
+    o.sound = s.value("sound", o.sound).toBool();
     o.korean = s.value("korean", o.korean).toBool();
     o.fpsIndex = readIndex(s, "fps", FPS_MODE_COUNT, o.fpsIndex);
     for (int i = 0; i < FIELD_COUNT; ++i)
@@ -47,6 +48,7 @@ bool Options::save() const
     s.setValue("theme", int(theme));
     s.setValue("backlight", int(backlight));
     s.setValue("open", open);
+    s.setValue("sound", sound);
     s.setValue("korean", korean);
     s.setValue("fps", fpsIndex);
     for (int i = 0; i < FIELD_COUNT; ++i)

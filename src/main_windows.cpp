@@ -68,9 +68,11 @@ public:
             slate->show();
         }
         m_slates.front()->activateWindow();
-        connect(m_slates.front().get(), &SlateWidget::clapSound, playClap); // 소리는 한 번만
+        if (options.sound) {
+            connect(m_slates.front().get(), &SlateWidget::clapSound, playClap); // 소리는 한 번만
+            warmUpSound();
+        }
         connect(m_slates.front().get(), &SlateWidget::finished, qApp, [] { QCoreApplication::exit(); });
-        warmUpSound();
         connect(&m_indicatorTimer, &QTimer::timeout, hideInputIndicator);
         m_indicatorTimer.start(INDICATOR_CHECK_MS);
         qApp->installEventFilter(this);

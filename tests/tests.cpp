@@ -37,6 +37,7 @@ private slots:
     void startsOpenByDefault() // 저장된 옵션이 없을 때 (다른 시험보다 먼저 실행)
     {
         QVERIFY(Options::load().open);
+        QVERIFY(Options::load().sound);
     }
 
     void timecodeMatchesOriginal()
@@ -85,12 +86,13 @@ private slots:
         o.theme = Theme::Night;
         o.backlight = Backlight::Off;
         o.open = false;
+        o.sound = false;
         o.fpsIndex = 4;
         for (int i = 0; i < FIELD_COUNT; ++i)
             o.fields[i] = QString("메모, \"%1\"; a=b").arg(i);
         SettingsDialog(o).accept();
         const Options r = Options::load();
-        QVERIFY(r.theme == o.theme && r.backlight == o.backlight && !r.open && r.fpsIndex == 4);
+        QVERIFY(r.theme == o.theme && r.backlight == o.backlight && !r.open && !r.sound && r.fpsIndex == 4);
         QCOMPARE(r.fields, o.fields);
     }
 

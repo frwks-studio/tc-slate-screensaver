@@ -48,7 +48,8 @@ int main(int argc, char **argv)
     if (app.arguments().contains("--settings"))
         return SettingsDialog(Options::load()).exec() == QDialog::Accepted ? 0 : 1;
 
-    SlateWidget slate(Options::load());
+    const Options options = Options::load();
+    SlateWidget slate(options);
     if (!saverId) {
         slate.resize(1440, 900);
         slate.show();
@@ -69,7 +70,8 @@ int main(int argc, char **argv)
     slate.setCursor(Qt::BlankCursor);
     slate.show();
 
-    QObject::connect(&slate, &SlateWidget::clapSound, playClap);
+    if (options.sound)
+        QObject::connect(&slate, &SlateWidget::clapSound, playClap);
     QObject::connect(&slate, &SlateWidget::finished, &app, [] { QCoreApplication::exit(); });
 
     if (socketpair(AF_UNIX, SOCK_STREAM, 0, termPipe) != 0)
