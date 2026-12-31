@@ -70,9 +70,8 @@ There is no control panel on the slate — the only gesture is coming back:
 | Sound | Clap sound on / off | On |
 | FPS | 23.976 / 24 / 25 / 29.97 / 29.97 DF / 30 | 24 |
 | Memo | Eight free-text fields | Empty |
-| Start after (macOS) | Never / 1 / 2 / 5 / 10 / 20 / 30 / 60 min | Never |
-| Open at login (macOS) | On / off | Off |
-| Sound (macOS) | On / off | On |
+| Start after (macOS) | Never / 1 / 2 / 5 / 10 / 15 / 30 / 60 min | 5 min |
+| Open at login (macOS) | On / off | On |
 
 Changes apply the next time the screensaver starts.
 
@@ -120,7 +119,6 @@ src/
 ├── main_linux.cpp       # Linux: screensaver window, SIGTERM handling, sound, --settings
 ├── main_windows.cpp     # Windows: /s, /p and /c, input, sound
 ├── main_macos.mm        # macOS: menu bar, idle start, input, sound
-├── Info.plist           # macOS: app information
 ├── slate.{h,cpp}        # Drawing, animations, exit sequence
 ├── timecode.{h,cpp}     # Timecode math, ported from timecode.ts
 ├── suntheme.{h,cpp}     # Location and sunrise/sunset lookup
@@ -128,6 +126,7 @@ src/
 └── settingsdialog.{h,cpp}  # Options window
 assets/                  # SVGs (day / night / common / macos)
 fonts/                   # Marker fonts and their licenses
+macos/                   # App information for macOS
 clap.wav                 # Slate recording
 tests/                   # Qt Test suite, golden timecode values
 docs/                    # Screenshots
@@ -200,9 +199,9 @@ The app is not signed with an Apple developer certificate, so macOS blocks it th
 2. Go to **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway** next to TC SLATE
 3. Confirm with your password
 
-A slate icon then appears in the menu bar. Choose **Settings…** and set **Start after**, which is
-**Never** at first, and turn on **Open at login** if you want it always there. If you also use a macOS
-screen saver, give it a longer time or turn it off.
+A slate icon then appears in the menu bar. The slate starts after 5 minutes without input, and the app
+opens each time you log in; both can be changed in **Settings…**. If you also use a macOS screen saver,
+give it a longer time or turn it off.
 
 To update, choose **Quit TC SLATE** in the menu, replace the app, and allow it again. To remove it, turn
 off **Open at login**, quit, and delete the app.
@@ -328,9 +327,8 @@ Weather data (sunrise and sunset) by [Open-Meteo.com](https://open-meteo.com/),
 | 소리 | 클랩 소리 켜기 / 끄기 | 켜기 |
 | FPS | 23.976 / 24 / 25 / 29.97 / 29.97 DF / 30 | 24 |
 | 메모 | 자유 입력 8칸 | 비어 있음 |
-| 자동 시작 (macOS) | 안 함 / 1 / 2 / 5 / 10 / 20 / 30 / 60분 | 안 함 |
-| 로그인할 때 자동 실행 (macOS) | 켜기 / 끄기 | 끄기 |
-| 소리 (macOS) | 켜기 / 끄기 | 켜기 |
+| 자동 시작 (macOS) | 안 함 / 1 / 2 / 5 / 10 / 15 / 30 / 60분 | 5분 |
+| 로그인할 때 자동 실행 (macOS) | 켜기 / 끄기 | 켜기 |
 
 바꾼 옵션은 다음에 스크린세이버가 켜질 때 적용됩니다.
 
@@ -375,7 +373,6 @@ src/
 ├── main_linux.cpp       # 리눅스: 스크린세이버 창, SIGTERM 처리, 소리, --settings
 ├── main_windows.cpp     # 윈도우: /s, /p, /c, 입력, 소리
 ├── main_macos.mm        # macOS: 메뉴 막대, 자동 시작, 입력, 소리
-├── Info.plist           # macOS: 앱 정보
 ├── slate.{h,cpp}        # 그리기, 애니메이션, 종료 연출
 ├── timecode.{h,cpp}     # 타임코드 계산 (timecode.ts를 옮김)
 ├── suntheme.{h,cpp}     # 위치와 일출·일몰 조회
@@ -383,6 +380,7 @@ src/
 └── settingsdialog.{h,cpp}  # 옵션 창
 assets/                  # SVG (day / night / common / macos)
 fonts/                   # 손글씨 글꼴과 라이선스
+macos/                   # macOS 앱 정보
 clap.wav                 # 슬레이트 녹음
 tests/                   # Qt Test 시험, 타임코드 정답값
 docs/                    # 스크린샷
@@ -453,9 +451,9 @@ Apple 개발자 인증서로 서명하지 않은 앱이라 처음에는 macOS가
 2. **시스템 설정 → 개인정보 보호 및 보안**에서 아래로 내려가 TC SLATE 옆의 **그래도 열기**를 누릅니다
 3. 암호를 입력해 확인합니다
 
-그러면 메뉴 막대에 슬레이트 아이콘이 나타납니다. **설정…**(처음에는 영어로 **Settings…**)에서 **자동
-시작** 시간을 고릅니다. 처음 값은 **안 함**입니다. 늘 켜 두려면 **로그인할 때 자동 실행**도 켭니다.
-macOS의 화면 보호기도 함께 쓴다면 그쪽 시간을 더 길게 하거나 끕니다.
+그러면 메뉴 막대에 슬레이트 아이콘이 나타납니다. 5분 동안 쓰지 않으면 슬레이트가 켜지고, 로그인할 때마다
+앱이 자동으로 실행됩니다. 둘 다 **설정…**(처음에는 영어로 **Settings…**)에서 바꿀 수 있습니다. macOS의
+화면 보호기도 함께 쓴다면 그쪽 시간을 더 길게 하거나 끕니다.
 
 업데이트할 때는 메뉴에서 **TC SLATE 종료**를 누르고 앱을 바꾼 뒤 다시 허용합니다. 제거할 때는 **로그인할
 때 자동 실행**을 끄고 종료한 다음 앱을 지웁니다.

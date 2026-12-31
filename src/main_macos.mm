@@ -28,12 +28,12 @@
 
 constexpr double MOVE_LIMIT_PX = 10; // 책상 진동 같은 작은 움직임은 무시한다
 constexpr int EXIT_LIMIT_MS = 2000;
-constexpr int START_MINUTES[] = {0, 1, 2, 5, 10, 20, 30, 60}; // 0은 자동으로 시작하지 않음
+constexpr int START_DEFAULT = 5;
+constexpr int START_MINUTES[] = {0, 1, 2, 5, 10, 15, 30, 60}; // 0은 자동으로 시작하지 않음
 
 // 공용 options.cpp와 같은 파일에 macOS판에만 있는 값을 더한다
 static QSettings extra() { return QSettings(QSettings::IniFormat, QSettings::UserScope, "tc-slate-screensaver", "options"); }
-static bool soundOn() { return extra().value("sound", true).toBool(); }
-static int startMinutes() { return extra().value("startAfter", 0).toInt(); }
+static int startMinutes() { return extra().value("startAfter", START_DEFAULT).toInt(); }
 
 // 로그인할 때 자동 실행. 옵션 파일에 적지 않고 macOS에 등록된 상태를 그대로 쓴다
 static bool loginOn() { return SMAppService.mainAppService.status == SMAppServiceStatusEnabled; }
@@ -45,6 +45,16 @@ static bool setLogin(bool on)
     if (service.status == SMAppServiceStatusRequiresApproval)
         [SMAppService openSystemSettingsLoginItems]; // 시스템 설정에서 꺼 둔 경우 직접 켜야 한다
     return loginOn() == on;
+}
+
+// 처음 실행할 때 한 번만 켠다. 응용 프로그램 폴더로 옮기기 전이면 옮긴 뒤에 켠다
+static void turnOnLoginOnce()
+{
+    QSettings s = extra();
+    if (s.contains("loginSet") || !QCoreApplication::applicationDirPath().contains("/Applications/"))
+        return;
+    setLogin(true);
+    s.setValue("loginSet", true);
 }
 
 class Switch : public QAbstractButton
@@ -80,13 +90,12 @@ public:
     {
         auto *form = static_cast<QFormLayout *>(layout());
         auto *language = findChild<QComboBox *>();
-        auto *startLabel = new QLabel, *soundLabel = new QLabel, *loginLabel = new QLabel;
+        auto *startLabel = new QLabel, *loginLabel = new QLabel;
         for (int m : START_MINUTES)
             m_start->addItem({}, m);
         m_start->setCurrentIndex(std::max(0, m_start->findData(startMinutes())));
         const auto translate = [=](int korean) {
             startLabel->setText(korean ? "자동 시작" : "Start after");
-            soundLabel->setText(korean ? "소리" : "Sound");
             loginLabel->setText(korean ? "로그인할 때 자동 실행" : "Open at login");
             for (int i = 0; i < m_start->count(); ++i) {
                 const int m = START_MINUTES[i];
@@ -97,7 +106,6 @@ public:
         connect(language, &QComboBox::currentIndexChanged, this, translate);
         form->insertRow(1, startLabel, m_start);
         form->insertRow(2, loginLabel, m_login);
-        form->insertRow(3, soundLabel, m_sound);
         setAttribute(Qt::WA_DeleteOnClose);
     }
     void accept() override
@@ -109,14 +117,12 @@ public:
         }
         QSettings s = extra();
         s.setValue("startAfter", m_start->currentData());
-        s.setValue("sound", m_sound->isChecked());
         s.sync();
         SettingsDialog::accept();
     }
 
 private:
     QComboBox *m_start = new QComboBox;
-    Switch *m_sound = new Switch("Sound", soundOn());
     Switch *m_login = new Switch("Open at login", loginOn());
 };
 
@@ -170,6 +176,11 @@ public:
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
         [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceScreensDidSleepNotification object:nil
                                                                      queue:nil usingBlock:^(NSNotification *) { stop(); }];
+        // 다른 사용자로 바뀐 동안에도 켜지 않는다
+        [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceSessionDidResignActiveNotification object:nil
+                                                                     queue:nil usingBlock:^(NSNotification *) { m_away = true; stop(); }];
+        [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceSessionDidBecomeActiveNotification object:nil
+                                                                     queue:nil usingBlock:^(NSNotification *) { m_away = false; }];
         NSDistributedNotificationCenter *center = NSDistributedNotificationCenter.defaultCenter;
         [center addObserverForName:@"com.apple.screenIsLocked" object:nil queue:nil
                         usingBlock:^(NSNotification *) { m_locked = true; stop(); }];
@@ -191,7 +202,7 @@ public:
 
     void start()
     {
-        if (!m_slates.empty() || m_locked)
+        if (!m_slates.empty() || m_locked || m_away)
             return;
         if (m_settings)
             m_settings->close();
@@ -210,12 +221,11 @@ public:
         }
         [NSApp activateIgnoringOtherApps:YES];
         m_slates.front()->activateWindow();
-        connect(m_slates.front().get(), &SlateWidget::clapSound, this, [this] { // 소리는 한 번만
-            if (soundOn())
-                [m_player play];
-        });
+        if (options.sound) {
+            connect(m_slates.front().get(), &SlateWidget::clapSound, this, [this] { [m_player play]; }); // 소리는 한 번만
+            [m_player prepareToPlay];
+        }
         connect(m_slates.front().get(), &SlateWidget::finished, this, [this] { stop(); }, Qt::QueuedConnection);
-        [m_player prepareToPlay];
         m_idle.stop();
         m_start.reset();
         m_leaving = false;
@@ -286,7 +296,7 @@ private:
         const double left = minutes * 60 - CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType);
         if (left > 0)
             return m_idle.start(int(left * 1000) + 500);
-        if (m_locked || CGDisplayIsAsleep(CGMainDisplayID()) || videoPlaying())
+        if (m_locked || m_away || CGDisplayIsAsleep(CGMainDisplayID()) || videoPlaying())
             return m_idle.start(30000);
         start();
     }
@@ -309,13 +319,14 @@ private:
     QTimer m_idle;
     AVAudioPlayer *m_player = nil;
     std::optional<QPointF> m_start;
-    bool m_leaving = false, m_locked = false;
+    bool m_leaving = false, m_locked = false, m_away = false;
 };
 
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
     QApplication::setQuitOnLastWindowClosed(false);
+    turnOnLoginOnce();
     const App saver;
     return app.exec();
 }

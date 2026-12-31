@@ -10,7 +10,7 @@ win32 {
 } else:macx {
     QMAKE_MACOSX_DEPLOYMENT_TARGET = 14.4
     QMAKE_APPLE_DEVICE_ARCHS = arm64
-    QMAKE_INFO_PLIST = src/Info.plist
+    QMAKE_INFO_PLIST = macos/Info.plist
     QMAKE_CXXFLAGS += -fobjc-arc
     SOURCES += src/main_macos.mm
     RESOURCES += clap.wav assets/macos/menubar-icon.svg
