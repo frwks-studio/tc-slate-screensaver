@@ -1,7 +1,6 @@
 #include "settingsdialog.h"
 #include "timecode.h"
 #include <QButtonGroup>
-#include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -10,6 +9,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
 
@@ -20,6 +20,26 @@
 #define CONFIG_DIR_EN ".config in your home folder"
 #define CONFIG_DIR_KO "홈 폴더의 .config"
 #endif
+
+Switch::Switch(bool on)
+{
+    setCheckable(true);
+    setChecked(on);
+    setFocusPolicy(Qt::StrongFocus);
+    setFixedSize(38, 22);
+}
+
+void Switch::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(hasFocus() ? QPen(palette().text(), 1) : QPen(Qt::NoPen));
+    p.setBrush(isChecked() ? palette().highlight() : palette().mid());
+    p.drawRoundedRect(QRectF(0.5, 0.5, 37, 21), 10.5, 10.5);
+    p.setPen(Qt::NoPen);
+    p.setBrush(Qt::white);
+    p.drawEllipse(QRectF(isChecked() ? 18.5 : 2.5, 2.5, 17, 17));
+}
 
 // 언어를 바꾸면 창을 닫지 않고 글자만 바꾼다
 void SettingsDialog::translate(QWidget *widget, const char *property, const Text &text)
@@ -64,9 +84,8 @@ SettingsDialog::SettingsDialog(const Options &o, QWidget *parent) : QDialog(pare
                             int(o.backlight));
     m_open = addChoice(form, {"Slate", "슬레이트"}, {{"Always closed", "항상 닫기"}, {"Always open", "항상 열기"}}, o.open);
 
-    m_sound = new QCheckBox;
-    m_sound->setChecked(o.sound);
-    translate(m_sound, "text", {"On", "켜기"});
+    m_sound = new Switch(o.sound);
+    translate(m_sound, "accessibleName", {"Sound", "소리"});
     auto *soundLabel = new QLabel;
     translate(soundLabel, "text", {"Sound", "소리"});
     form->addRow(soundLabel, m_sound);

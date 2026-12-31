@@ -1,12 +1,22 @@
 #pragma once
 #include "options.h"
+#include <QAbstractButton>
 #include <QDialog>
 
 class QButtonGroup;
-class QCheckBox;
 class QComboBox;
 class QFormLayout;
 class QLineEdit;
+
+// 켜고 끄는 스위치
+class Switch : public QAbstractButton
+{
+public:
+    explicit Switch(bool on);
+
+protected:
+    void paintEvent(QPaintEvent *) override;
+};
 
 class SettingsDialog : public QDialog
 {
@@ -25,7 +35,7 @@ private:
 
     QComboBox *m_language;
     QButtonGroup *m_theme, *m_backlight, *m_open;
-    QCheckBox *m_sound;
+    Switch *m_sound;
     QComboBox *m_fps;
     std::array<QLineEdit *, FIELD_COUNT> m_fields;
 };

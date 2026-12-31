@@ -1,7 +1,6 @@
 // 메뉴 막대에 있다가 자리를 비우면 모든 모니터를 슬레이트로 덮는다
 #include "settingsdialog.h"
 #include "slate.h"
-#include <QAbstractButton>
 #include <QApplication>
 #include <QComboBox>
 #include <QFile>
@@ -57,32 +56,6 @@ static void turnOnLoginOnce()
     s.setValue("loginSet", true);
 }
 
-class Switch : public QAbstractButton
-{
-public:
-    Switch(const char *name, bool on)
-    {
-        setCheckable(true);
-        setChecked(on);
-        setFocusPolicy(Qt::StrongFocus);
-        setAccessibleName(name);
-    }
-    QSize sizeHint() const override { return {38, 22}; }
-
-protected:
-    void paintEvent(QPaintEvent *) override
-    {
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(hasFocus() ? QPen(palette().highlight(), 1) : QPen(Qt::NoPen));
-        p.setBrush(isChecked() ? palette().highlight() : palette().mid());
-        p.drawRoundedRect(QRectF(0.5, 0.5, 37, 21), 10.5, 10.5);
-        p.setPen(Qt::NoPen);
-        p.setBrush(Qt::white);
-        p.drawEllipse(QRectF(isChecked() ? 18.5 : 2.5, 2.5, 17, 17));
-    }
-};
-
 class MacSettings : public SettingsDialog
 {
 public:
@@ -97,6 +70,7 @@ public:
         const auto translate = [=](int korean) {
             startLabel->setText(korean ? "자동 시작" : "Start after");
             loginLabel->setText(korean ? "로그인할 때 자동 실행" : "Open at login");
+            m_login->setAccessibleName(loginLabel->text());
             for (int i = 0; i < m_start->count(); ++i) {
                 const int m = START_MINUTES[i];
                 m_start->setItemText(i, m ? QString(korean ? "%1분" : "%1 min").arg(m) : korean ? "안 함" : "Never");
@@ -123,7 +97,7 @@ public:
 
 private:
     QComboBox *m_start = new QComboBox;
-    Switch *m_login = new Switch("Open at login", loginOn());
+    Switch *m_login = new Switch(loginOn());
 };
 
 static QIcon trayIcon()
@@ -169,13 +143,17 @@ public:
 
         m_idle.setSingleShot(true);
         connect(&m_idle, &QTimer::timeout, this, [this] { checkIdle(); });
+        m_limit.setSingleShot(true);
+        connect(&m_limit, &QTimer::timeout, this, [this] { stop(); });
         checkIdle();
 
         // 화면이 꺼지거나 잠기거나 모니터 구성이 바뀌면 바로 치운다
         connect(qApp, &QGuiApplication::screenAdded, this, [this] { stop(); });
         connect(qApp, &QGuiApplication::screenRemoved, this, [this] { stop(); });
         [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceScreensDidSleepNotification object:nil
-                                                                     queue:nil usingBlock:^(NSNotification *) { stop(); }];
+                                                                     queue:nil usingBlock:^(NSNotification *) { m_asleep = true; stop(); }];
+        [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceScreensDidWakeNotification object:nil
+                                                                     queue:nil usingBlock:^(NSNotification *) { m_asleep = false; }];
         // 다른 사용자로 바뀐 동안에도 켜지 않는다
         [NSWorkspace.sharedWorkspace.notificationCenter addObserverForName:NSWorkspaceSessionDidResignActiveNotification object:nil
                                                                      queue:nil usingBlock:^(NSNotification *) { m_away = true; stop(); }];
@@ -202,7 +180,7 @@ public:
 
     void start()
     {
-        if (!m_slates.empty() || m_locked || m_away)
+        if (!m_slates.empty() || m_locked || m_away || QGuiApplication::screens().isEmpty())
             return;
         if (m_settings)
             m_settings->close();
@@ -271,7 +249,7 @@ private:
         if (m_leaving)
             return;
         m_leaving = true;
-        QTimer::singleShot(EXIT_LIMIT_MS, this, [this] { if (m_leaving) stop(); });
+        m_limit.start(EXIT_LIMIT_MS);
         for (auto &slate : m_slates)
             slate->playExit();
     }
@@ -281,6 +259,7 @@ private:
         if (m_slates.empty())
             return;
         m_leaving = false;
+        m_limit.stop();
         m_slates.clear();
         [NSApp hide:nil]; // 쓰던 앱으로 돌아간다
         checkIdle();
@@ -296,7 +275,7 @@ private:
         const double left = minutes * 60 - CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGAnyInputEventType);
         if (left > 0)
             return m_idle.start(int(left * 1000) + 500);
-        if (m_locked || m_away || CGDisplayIsAsleep(CGMainDisplayID()) || videoPlaying())
+        if (m_locked || m_away || m_asleep || QGuiApplication::screens().isEmpty() || videoPlaying())
             return m_idle.start(30000);
         start();
     }
@@ -316,10 +295,10 @@ private:
     QMenu m_menu;
     QSystemTrayIcon m_tray;
     QAction *m_startAction, *m_settingsAction, *m_quitAction;
-    QTimer m_idle;
+    QTimer m_idle, m_limit;
     AVAudioPlayer *m_player = nil;
     std::optional<QPointF> m_start;
-    bool m_leaving = false, m_locked = false, m_away = false;
+    bool m_leaving = false, m_locked = false, m_away = false, m_asleep = false;
 };
 
 int main(int argc, char **argv)

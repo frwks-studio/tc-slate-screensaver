@@ -96,6 +96,15 @@ private slots:
         QCOMPARE(r.fields, o.fields);
     }
 
+    void soundSwitchToggles()
+    {
+        SettingsDialog d{Options()};
+        for (auto *button : d.findChildren<QAbstractButton *>())
+            if (button->accessibleName() == "Sound")
+                QTest::mouseClick(button, Qt::LeftButton);
+        QVERIFY(!d.options().sound);
+    }
+
     void languageDefaultsToEnglish()
     {
         // 창에 보이는 모든 글자 (언어 선택 목록의 "한국어"는 제외)
