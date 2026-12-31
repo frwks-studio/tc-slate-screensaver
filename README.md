@@ -219,7 +219,7 @@ The exported artwork used here is in `assets/`.
 
 This screensaver is free to use. If the clap makes you smile when you come back to your desk, you can buy its maker a coffee.
 
-**[♡ Sponsor on GitHub](https://github.com/sponsors/frwks-studio)**
+**[♡ Sponsor on GitHub](https://github.com/sponsors/frwks-studio)** · **[☕ Buy Me a Coffee](https://buymeacoffee.com/frwks.studio)**
 
 ## License
 
@@ -438,7 +438,7 @@ gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-
 
 이 스크린세이버는 무료로 쓸 수 있습니다. 자리로 돌아올 때 들리는 클랩 소리가 반가우셨다면 만든 사람에게 커피 한 잔을 후원해 주세요.
 
-**[♡ GitHub에서 후원하기](https://github.com/sponsors/frwks-studio)**
+**[♡ GitHub에서 후원하기](https://github.com/sponsors/frwks-studio)** · **[☕ Buy Me a Coffee에서 후원하기](https://buymeacoffee.com/frwks.studio)**
 
 ## 라이선스
 
