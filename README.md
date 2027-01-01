@@ -148,12 +148,12 @@ Requires an X11 session with `xfce4-screensaver`. The prebuilt program is made o
 sudo pacman -Syu --needed qt6-base qt6-svg xfce4-screensaver pipewire-audio
 ```
 
-Download `tc-slate-screensaver-<version>-linux-x86_64.tar.gz` from
+Download `tc-slate-screensaver-<version>-linux-x11-x86_64.tar.gz` from
 [Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest), then:
 
 ```bash
-tar xf tc-slate-screensaver-*-linux-x86_64.tar.gz
-cd tc-slate-screensaver-*-linux-x86_64
+tar xf tc-slate-screensaver-*-linux-x11-x86_64.tar.gz
+cd tc-slate-screensaver-*-linux-x11-x86_64
 ./install.sh       # install and select the screensaver
 ./uninstall.sh     # remove it (saved options are kept)
 ```
@@ -174,12 +174,12 @@ xfce4-screensaver-command --activate
 
 ### Windows
 
-Download `TC.SLATE.scr` from
+Download `tc-slate-screensaver-<version>-windows-x64.scr` from
 [Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest). It is for 64-bit
 Windows and needs nothing else installed. Copy it into place in PowerShell **run as administrator**:
 
 ```powershell
-Copy-Item "$HOME\Downloads\TC.SLATE.scr" "C:\Windows\System32\TC SLATE.scr"
+Copy-Item "$HOME\Downloads\tc-slate-screensaver-*-windows-x64.scr" "C:\Windows\System32\TC SLATE.scr"
 ```
 
 Then open the Windows screen saver settings and choose **TC SLATE**. The file is not code-signed, so
@@ -211,7 +211,7 @@ off **Open at login**, quit, and delete the app.
 - **Linux** — with `base-devel` installed as well, the same `./install.sh` in a clone of this
   repository builds the program first
 - **Windows** — run `./build-windows.sh` in Git Bash. It installs its tools (about 4 GB) inside the
-  `tools/` folder only, runs the tests, and makes `dist/TC SLATE.scr`
+  `tools/` folder only, runs the tests, and makes the `.scr` file in `dist/`
 - **macOS** — with Xcode and Qt 6 (Widgets, Svg, Network) installed, run
   `QT=<Qt folder>/macos ./build-macos.sh`. It runs the tests and makes `dist/TC SLATE.app` and the zip
 
@@ -222,16 +222,20 @@ mkdir -p build/tests && cd build/tests
 qmake6 ../../tests/tests.pro && make && QT_QPA_PLATFORM=offscreen ./tests
 ```
 
+Changes in each version are listed in the [change log](CHANGELOG.md).
+
 ### Making a release
 
-Raise `VERSION` in `common.pri`, commit and push, then run the script with a release-notes file. It
+Raise `VERSION` in `common.pri`, add the version and its date to `CHANGELOG.md`, commit and push, then run the script with a release-notes file. It
 builds from the commit, runs the tests, and publishes the Linux archive under the tag `v<version>`.
 The Windows and macOS files are built from the same tag and added to that release:
 
 ```bash
-./release.sh notes.md                                      # Linux
-gh release upload v<version> "dist/TC SLATE.scr"           # Windows, after build-windows.sh
-gh release upload v<version> dist/*-macos-arm64.zip        # macOS, after build-macos.sh
+./release.sh notes.md    # Linux
+# Windows, after build-windows.sh
+gh release upload v<version> dist/tc-slate-screensaver-<version>-windows-x64.scr
+# macOS, after build-macos.sh
+gh release upload v<version> dist/tc-slate-screensaver-<version>-macos-arm64.zip
 ```
 
 ## Design
@@ -403,11 +407,11 @@ sudo pacman -Syu --needed qt6-base qt6-svg xfce4-screensaver pipewire-audio
 ```
 
 [Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest)에서
-`tc-slate-screensaver-<버전>-linux-x86_64.tar.gz`를 내려받아 설치합니다:
+`tc-slate-screensaver-<버전>-linux-x11-x86_64.tar.gz`를 내려받아 설치합니다:
 
 ```bash
-tar xf tc-slate-screensaver-*-linux-x86_64.tar.gz
-cd tc-slate-screensaver-*-linux-x86_64
+tar xf tc-slate-screensaver-*-linux-x11-x86_64.tar.gz
+cd tc-slate-screensaver-*-linux-x11-x86_64
 ./install.sh       # 설치하고 스크린세이버로 지정
 ./uninstall.sh     # 제거 (저장한 옵션은 남김)
 ```
@@ -427,12 +431,12 @@ xfce4-screensaver-command --activate
 
 ### 윈도우
 
-[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest)에서 `TC.SLATE.scr`를
-내려받습니다. 64비트 윈도우용이며 따로 설치할 것은 없습니다. **관리자 권한으로 실행한** PowerShell에서
+[Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases/latest)에서
+`tc-slate-screensaver-<버전>-windows-x64.scr`를 내려받습니다. 64비트 윈도우용이며 따로 설치할 것은 없습니다. **관리자 권한으로 실행한** PowerShell에서
 복사합니다:
 
 ```powershell
-Copy-Item "$HOME\Downloads\TC.SLATE.scr" "C:\Windows\System32\TC SLATE.scr"
+Copy-Item "$HOME\Downloads\tc-slate-screensaver-*-windows-x64.scr" "C:\Windows\System32\TC SLATE.scr"
 ```
 
 그다음 윈도우의 화면 보호기 설정에서 **TC SLATE**를 고릅니다. 서명이 없는 파일이라 보안 경고가 나올 수
@@ -463,7 +467,7 @@ Apple 개발자 인증서로 서명하지 않은 앱이라 처음에는 macOS가
 - **리눅스** — `base-devel`도 설치한 뒤, 저장소를 받은 폴더에서 같은 `./install.sh`를 실행하면 먼저
   빌드합니다
 - **윈도우** — Git Bash에서 `./build-windows.sh`를 실행합니다. 도구(약 4GB)를 `tools/` 폴더 안에만
-  설치하고, 시험을 돌린 뒤 `dist/TC SLATE.scr`를 만듭니다
+  설치하고, 시험을 돌린 뒤 `dist/`에 `.scr` 파일을 만듭니다
 - **macOS** — Xcode와 Qt 6(Widgets, Svg, Network)을 설치한 뒤 `QT=<Qt 폴더>/macos ./build-macos.sh`를
   실행합니다. 시험을 돌리고 `dist/TC SLATE.app`과 압축 파일을 만듭니다
 
@@ -474,16 +478,20 @@ mkdir -p build/tests && cd build/tests
 qmake6 ../../tests/tests.pro && make && QT_QPA_PLATFORM=offscreen ./tests
 ```
 
+버전마다 바뀐 점은 [변경 이력](CHANGELOG.md#변경-이력)에 있습니다.
+
 ### 릴리즈 만들기
 
-`common.pri`의 `VERSION`을 올려 커밋하고 푸시한 뒤, 릴리즈 노트 파일과 함께 실행합니다. 그 커밋으로
+`common.pri`의 `VERSION`을 올리고 `CHANGELOG.md`에 버전과 날짜를 적어 커밋하고 푸시한 뒤, 릴리즈 노트 파일과 함께 실행합니다. 그 커밋으로
 빌드하고 시험한 다음 `v<버전>` 태그로 리눅스 압축 파일을 올립니다. 윈도우와 macOS 파일은 같은 태그로 빌드해
 그 릴리즈에 더합니다:
 
 ```bash
-./release.sh notes.md                                      # 리눅스
-gh release upload v<버전> "dist/TC SLATE.scr"              # 윈도우, build-windows.sh 실행 뒤
-gh release upload v<버전> dist/*-macos-arm64.zip           # macOS, build-macos.sh 실행 뒤
+./release.sh notes.md    # 리눅스
+# 윈도우, build-windows.sh 실행 뒤
+gh release upload v<버전> dist/tc-slate-screensaver-<버전>-windows-x64.scr
+# macOS, build-macos.sh 실행 뒤
+gh release upload v<버전> dist/tc-slate-screensaver-<버전>-macos-arm64.zip
 ```
 
 ## 디자인

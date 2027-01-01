@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 윈도우에서 빌드하고 시험해 dist/TC SLATE.scr를 만든다 (Git Bash에서 실행). 도구가 없으면 tools/ 안에만 설치한다 (약 4GB)
+# 윈도우에서 빌드하고 시험해 dist/에 배포용 .scr를 만든다 (Git Bash에서 실행). 도구가 없으면 tools/ 안에만 설치한다 (약 4GB)
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$(pwd -W)
@@ -47,7 +47,10 @@ build app tc-slate-screensaver.pro &
 app_build=$!
 build tests tests/tests.pro
 wait $app_build
-cp build/app/release/tc-slate-screensaver.scr "dist/TC SLATE.scr"
+version=$(sed -n 's/^VERSION = //p' common.pri | tr -d '\r')
+scr="dist/tc-slate-screensaver-$version-windows-x64.scr"
+cp build/app/release/tc-slate-screensaver.scr "$scr"
+echo "$scr"
 
 # 창을 띄우지 않고, 화면 배율과 관계없이 시험한다
 rc=0

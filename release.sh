@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 notes=$(realpath "${1:?릴리즈 노트 파일이 필요합니다}")
 version=$(sed -n 's/^VERSION = //p' common.pri)
-name=tc-slate-screensaver-$version-linux-x86_64
+name=tc-slate-screensaver-$version-linux-x11-x86_64
 
 if [[ ${2:-} != --dry-run ]]; then
   git fetch -q --tags origin

@@ -5,7 +5,7 @@ Source code: https://github.com/frwks-studio/tc-slate-screensaver
 
 Part 1 covers the fonts, which are in every version.
 Parts 2 and 3 cover the libraries that are statically linked into the Windows
-file "TC SLATE.scr". They list every library given to the linker, including
+file (.scr, installed as "TC SLATE.scr"). They list every library given to the linker, including
 some that may add no code to the file. Parts 3 and 4 cover the libraries inside the
 macOS app "TC SLATE.app". The Linux version uses the libraries of the system instead.
 
