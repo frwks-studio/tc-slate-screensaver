@@ -3,13 +3,12 @@
 #include "slate.h"
 #include <QApplication>
 #include <QComboBox>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFormLayout>
 #include <QLabel>
-#include <QLineF>
 #include <QMenu>
 #include <QMessageBox>
-#include <QMouseEvent>
 #include <QPainter>
 #include <QPointer>
 #include <QScreen>
@@ -17,8 +16,8 @@
 #include <QSvgRenderer>
 #include <QSystemTrayIcon>
 #include <algorithm>
+#include <cmath>
 #include <memory>
-#include <optional>
 #include <vector>
 #import <AVFoundation/AVFoundation.h>
 #import <AppKit/AppKit.h>
@@ -27,6 +26,7 @@
 
 constexpr double MOVE_LIMIT_PX = 10; // 책상 진동 같은 작은 움직임은 무시한다
 constexpr int EXIT_LIMIT_MS = 2000;
+constexpr int INPUT_CHECK_MS = 50;
 constexpr int START_DEFAULT = 5;
 constexpr int START_MINUTES[] = {0, 1, 2, 5, 10, 15, 30, 60}; // 0은 자동으로 시작하지 않음
 
@@ -145,6 +145,7 @@ public:
         connect(&m_idle, &QTimer::timeout, this, [this] { checkIdle(); });
         m_limit.setSingleShot(true);
         connect(&m_limit, &QTimer::timeout, this, [this] { stop(); });
+        connect(&m_input, &QTimer::timeout, this, [this] { checkInput(); });
         checkIdle();
 
         // 화면이 꺼지거나 잠기거나 모니터 구성이 바뀌면 바로 치운다
@@ -189,7 +190,6 @@ public:
             auto &slate = m_slates.emplace_back(std::make_unique<SlateWidget>(options));
             slate->setWindowFlags(Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
             slate->setCursor(Qt::BlankCursor);
-            slate->setMouseTracking(true);
             slate->setGeometry(screen->geometry());
             NSWindow *window = ((__bridge NSView *)reinterpret_cast<void *>(slate->winId())).window;
             window.level = NSScreenSaverWindowLevel;
@@ -205,7 +205,9 @@ public:
         }
         connect(m_slates.front().get(), &SlateWidget::finished, this, [this] { stop(); }, Qt::QueuedConnection);
         m_idle.stop();
-        m_start.reset();
+        m_mouse = NSEvent.mouseLocation;
+        m_shown.start();
+        m_input.start(INPUT_CHECK_MS);
         m_leaving = false;
     }
 
@@ -214,15 +216,6 @@ protected:
     {
         if (!m_slates.empty()) {
             switch (event->type()) {
-            case QEvent::MouseMove: {
-                // 창이 뜰 때 움직이지 않아도 신호가 올 수 있어서 처음 위치와 비교한다
-                const QPointF pos = static_cast<QMouseEvent *>(event)->globalPosition();
-                if (!m_start)
-                    m_start = pos;
-                if (QLineF(*m_start, pos).length() > MOVE_LIMIT_PX)
-                    leave();
-                break;
-            }
             case QEvent::MouseButtonPress:
             case QEvent::Wheel:
             case QEvent::KeyPress:
@@ -244,6 +237,15 @@ private:
         m_quitAction->setText(ko ? "TC SLATE 종료" : "Quit TC SLATE");
     }
 
+    // 슬레이트가 떠 있는 동안 다른 앱이 활성화되면 마우스 이동과 키 신호가 오지 않으므로 직접 확인한다
+    void checkInput()
+    {
+        const NSPoint pos = NSEvent.mouseLocation;
+        if (std::hypot(pos.x - m_mouse.x, pos.y - m_mouse.y) > MOVE_LIMIT_PX
+            || CGEventSourceSecondsSinceLastEventType(kCGEventSourceStateCombinedSessionState, kCGEventKeyDown) * 1000 < m_shown.elapsed())
+            leave();
+    }
+
     void leave()
     {
         if (m_leaving)
@@ -260,6 +262,7 @@ private:
             return;
         m_leaving = false;
         m_limit.stop();
+        m_input.stop();
         m_slates.clear();
         [NSApp hide:nil]; // 쓰던 앱으로 돌아간다
         checkIdle();
@@ -295,9 +298,10 @@ private:
     QMenu m_menu;
     QSystemTrayIcon m_tray;
     QAction *m_startAction, *m_settingsAction, *m_quitAction;
-    QTimer m_idle, m_limit;
+    QTimer m_idle, m_limit, m_input;
+    QElapsedTimer m_shown;
     AVAudioPlayer *m_player = nil;
-    std::optional<QPointF> m_start;
+    NSPoint m_mouse = NSZeroPoint;
     bool m_leaving = false, m_locked = false, m_away = false, m_asleep = false;
 };
 
