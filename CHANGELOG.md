@@ -4,7 +4,7 @@
 
 Downloads are on the [Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases) page.
 
-## 1.2.0 — Unreleased
+## 1.2.0 — 2027-01-01
 
 - **macOS (new):** a menu bar app for Macs with Apple silicon and macOS 14.4 or later. The slate covers every monitor after a set time without input, or right away from the menu
 - **All systems:** a **Sound** switch in the options window turns the clap sound on or off
@@ -38,7 +38,7 @@ The files of this version have been removed; use 1.1.1 or later.
 
 내려받을 파일은 [Releases](https://github.com/frwks-studio/tc-slate-screensaver/releases)에 있습니다.
 
-## 1.2.0 — 공개 전
+## 1.2.0 — 2027-01-01
 
 - **macOS(신규):** Apple Silicon 맥과 macOS 14.4 이상에서 쓰는 메뉴 막대 앱입니다. 정한 시간 동안 쓰지 않으면 모든 모니터에 슬레이트가 켜지고, 메뉴에서 바로 켤 수도 있습니다
 - **모든 시스템:** 옵션 창의 **소리** 스위치로 클랩 소리를 켜고 끌 수 있습니다

@@ -251,6 +251,8 @@ The exported artwork used here is in `assets/`.
 - Windows: the clap sound can come up to about 0.08 s early when other audio is playing
 - Windows: not yet checked with the sign-in screen that can follow a screen saver
 - macOS: the slate does not lock the screen; the desktop is open as soon as it closes
+- macOS: if another app comes to the front behind the slate, a key pressed to close the slate also goes to
+  that app; moving the mouse does not
 - macOS: Apple silicon only
 
 ## Support
@@ -507,6 +509,8 @@ gh release upload v<버전> dist/tc-slate-screensaver-<버전>-macos-arm64.zip
 - 윈도우: 다른 소리가 재생 중이면 클랩 소리가 최대 약 0.08초 먼저 날 수 있습니다
 - 윈도우: 화면 보호기 뒤에 로그인 화면이 나오는 설정은 아직 확인하지 않았습니다
 - macOS: 슬레이트는 화면을 잠그지 않습니다. 닫히면 암호 없이 바로 바탕화면이 나옵니다
+- macOS: 슬레이트 뒤에서 다른 앱이 활성화되면, 슬레이트를 닫으려고 누른 키가 그 앱에도 입력됩니다. 마우스를
+  움직이면 그런 일이 없습니다
 - macOS: Apple Silicon 전용입니다
 
 ## 후원
